@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Aniket's Archive — Anime &amp; Manga</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #080a0e; --surface: #11151d; --surface-2: #181e29;
+      --border: rgba(255,255,255,0.08); --text: #f1f5f9; --muted: #94a3b8;
+      --accent: #38bdf8; --gold: #fbbf24;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Inter', -apple-system, sans-serif;
+      background: var(--bg); color: var(--text); min-height: 100vh;
+    }
+    header {
+      position: sticky; top: 0; z-index: 20;
+      background: rgba(8,10,14,0.85); backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border); padding: 14px 24px;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px;
+    }
+    .brand { font-weight: 700; font-size: 1.1rem; letter-spacing: -0.02em; }
+    .brand span { color: var(--accent); }
+    nav { display: flex; flex-wrap: wrap; gap: 8px; }
+    nav a {
+      font-size: 0.82rem; color: var(--muted); text-decoration: none;
+      padding: 6px 12px; border-radius: 8px; border: 1px solid transparent;
+    }
+    nav a:hover, nav a.active { color: var(--text); border-color: var(--border); background: var(--surface); }
+    .controls {
+      max-width: 1280px; margin: 22px auto 12px; padding: 0 24px;
+      display: flex; flex-wrap: wrap; gap: 10px; align-items: center;
+    }
+    input, select {
+      background: var(--surface); color: var(--text); border: 1px solid var(--border);
+      padding: 9px 14px; border-radius: 10px; font-size: 0.88rem; outline: none;
+    }
+    input:focus, select:focus { border-color: var(--accent); }
+    input[type="search"] { flex: 1; min-width: 220px; }
+    .grid {
+      max-width: 1280px; margin: 0 auto 60px; padding: 12px 24px;
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 18px;
+    }
+    .card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
+      overflow: hidden; cursor: pointer; transition: transform .18s ease, border-color .18s ease;
+      display: flex; flex-direction: column;
+    }
+    .card:hover { transform: translateY(-4px); border-color: rgba(56,189,248,0.45); }
+    .poster-wrap { position: relative; aspect-ratio: 2 / 3; background: #0d1118; overflow: hidden; }
+    .poster-wrap img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .score-pill {
+      position: absolute; top: 10px; right: 10px;
+      background: rgba(8,10,14,0.86); border: 1px solid rgba(251,191,36,0.4);
+      color: var(--gold); font-family: 'JetBrains Mono', monospace;
+      font-size: 0.74rem; font-weight: 600; padding: 3px 8px; border-radius: 8px;
+    }
+    .meta { padding: 12px; }
+    .title {
+      font-size: 0.92rem; font-weight: 600; line-height: 1.3;
+      display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+      margin-bottom: 5px;
+    }
+    .sub { font-size: 0.76rem; color: var(--muted); font-family: 'JetBrains Mono', monospace; }
+    /* Modal */
+    .modal-bg {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.8); backdrop-filter: blur(8px);
+      display: none; align-items: center; justify-content: center; padding: 20px; z-index: 50;
+    }
+    .modal-bg.open { display: flex; }
+    .modal {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 18px;
+      max-width: 760px; width: 100%; max-height: 88vh; overflow-y: auto; padding: 24px;
+    }
+    .modal-head { display: flex; gap: 20px; flex-wrap: wrap; margin-bottom: 18px; }
+    .modal-head img { width: 160px; border-radius: 12px; object-fit: cover; }
+    .modal-info { flex: 1; min-width: 220px; }
+    .modal-info h2 { font-size: 1.4rem; margin-bottom: 6px; }
+    .close-btn {
+      float: right; background: var(--surface-2); color: var(--text); border: 1px solid var(--border);
+      padding: 6px 12px; border-radius: 8px; cursor: pointer; font-size: 0.8rem;
+    }
+    .rel-list { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+    .rel-chip {
+      background: var(--surface-2); border: 1px solid var(--border); border-radius: 8px;
+      padding: 6px 10px; font-size: 0.78rem; color: #cbd5e1;
+    }
+    .rel-chip b { color: var(--accent); font-family: 'JetBrains Mono', monospace; font-size: 0.68rem; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">aniketkumar<span>.in</span> / <span id="hubName">anime</span></div>
+    <nav>
+      <a href="https://aniketkumar.in">Home</a>
+      <a href="https://films.aniketkumar.in">Films</a>
+      <a href="https://series.aniketkumar.in">Series</a>
+      <a href="https://anime.aniketkumar.in" class="active">Anime</a>
+      <a href="https://manga.aniketkumar.in">Manga</a>
+      <a href="https://letterboxd.com" target="_blank">Letterboxd ↗</a>
+      <a href="https://www.imdb.com" target="_blank">IMDb ↗</a>
+    </nav>
+  </header>
+
+  <div class="controls">
+    <input type="search" id="searchInput" placeholder="Search title..." />
+    <select id="sortSelect">
+      <option value="POPULARITY_DESC">Most Popular</option>
+      <option value="SCORE_DESC">Highest Rated</option>
+      <option value="START_DATE_DESC">Newest Year</option>
+      <option value="TRENDING_DESC">Trending</option>
+    </select>
+    <select id="minScore">
+      <option value="0">Any Score</option>
+      <option value="85">85+ (8.5+)</option>
+      <option value="80">80+ (8.0+)</option>
+      <option value="70">70+ (7.0+)</option>
+    </select>
+  </div>
+
+  <div class="grid" id="grid"></div>
+
+  <div class="modal-bg" id="modalBg">
+    <div class="modal" id="modalContent"></div>
+  </div>
+
+  <script>
+    // Change to 'MANGA' for manga.aniketkumar.in
+    const MEDIA_TYPE = 'ANIME';
+    document.getElementById('hubName').textContent = MEDIA_TYPE.toLowerCase();
+
+    const grid = document.getElementById('grid');
+    const modalBg = document.getElementById('modalBg');
+    const modalContent = document.getElementById('modalContent');
+    let currentItems = [];
+
+    async function fetchCatalog() {
+      const search = document.getElementById('searchInput').value.trim();
+      const sort = document.getElementById('sortSelect').value;
+      const minScore = Number(document.getElementById('minScore').value);
+
+      const query = `
+        query ($type: MediaType, $sort: [MediaSort], $search: String) {
+          Page(page: 1, perPage: 36) {
+            media(type: $type, sort: $sort, search: $search, isAdult: false) {
+              id
+              title { english romaji }
+              seasonYear
+              format
+              averageScore
+              popularity
+              description(asHtml: false)
+              coverImage { large extraLarge }
+              genres
+              studios(isMain: true) { nodes { name } }
+              relations {
+                edges {
+                  relationType
+                  node { title { english romaji } format type }
+                }
+              }
+            }
+          }
+        }
+      `;
+
+      const res = await fetch('https://graphql.anilist.co', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          query,
+          variables: { type: MEDIA_TYPE, sort: [sort], search: search || undefined }
+        })
+      });
+
+      const json = await res.json();
+      currentItems = (json.data?.Page?.media || []).filter(m => (m.averageScore || 0) >= minScore);
+      render();
+    }
+
+    function render() {
+      grid.innerHTML = currentItems.map((m, idx) => {
+        const title = m.title.english || m.title.romaji;
+        const score = m.averageScore ? `${(m.averageScore / 10).toFixed(1)}` : 'N/A';
+        return `
+          <div class="card" onclick="openModal(${idx})">
+            <div class="poster-wrap">
+              <img src="${m.coverImage.large}" alt="${title}" loading="lazy" />
+              <div class="score-pill">★ ${score}</div>
+            </div>
+            <div class="meta">
+              <div class="title">${title}</div>
+              <div class="sub">${m.seasonYear || 'TBA'} · ${m.format || MEDIA_TYPE}</div>
+            </div>
+          </div>`;
+      }).join('');
+    }
+
+    function openModal(idx) {
+      const m = currentItems[idx];
+      const title = m.title.english || m.title.romaji;
+      const studio = m.studios?.nodes?.[0]?.name || '—';
+      const rels = (m.relations?.edges || []).slice(0, 8).map(e => `
+        <span class="rel-chip"><b>${e.relationType}</b> ${e.node.title.english || e.node.title.romaji} (${e.node.format})</span>
+      `).join('');
+
+      modalContent.innerHTML = `
+        <button class="close-btn" onclick="modalBg.classList.remove('open')">Close ✕</button>
+        <div class="modal-head">
+          <img src="${m.coverImage.extraLarge}" alt="${title}" />
+          <div class="modal-info">
+            <h2>${title}</h2>
+            <p class="sub" style="margin-bottom:10px;">
+              ${m.seasonYear || 'TBA'} · ${m.format} · Score: ${m.averageScore ? (m.averageScore/10).toFixed(1) : 'N/A'}/10 · Studio: ${studio}
+            </p>
+            <p style="font-size:0.9rem;color:#cbd5e1;line-height:1.55;">${(m.description || 'No synopsis available.').replace(/<[^>]+>/g, '')}</p>
+          </div>
+        </div>
+        <div style="font-size:0.78rem;color:#94a3b8;font-family:'JetBrains Mono',monospace;">CONNECTED FRANCHISE / ADAPTATIONS</div>
+        <div class="rel-list">${rels || '<span class="sub">No linked entries found.</span>'}</div>
+      `;
+      modalBg.classList.add('open');
+    }
+
+    modalBg.addEventListener('click', e => { if (e.target === modalBg) modalBg.classList.remove('open'); });
+    document.getElementById('sortSelect').addEventListener('change', fetchCatalog);
+    document.getElementById('minScore').addEventListener('change', fetchCatalog);
+    let t;
+    document.getElementById('searchInput').addEventListener('input', () => {
+      clearTimeout(t); t = setTimeout(fetchCatalog, 350);
+    });
+
+    fetchCatalog();
+  </script>
+</body>
+</html>
